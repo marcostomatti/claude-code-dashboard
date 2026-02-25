@@ -1,0 +1,11 @@
+{
+  "name": "claude-activity-dashboard",
+  "version": "2.0.0",
+  "description": "Claude Code activity dashboard — React + Tailwind + SSE + Redis",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --watch backend/server.js",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  }
+}

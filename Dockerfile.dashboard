@@ -1,0 +1,36 @@
+FROM oven/bun:alpine AS base
+WORKDIR /app
+
+# ── Stage 1: Install backend Dependencies image ────────────────────────────────────
+FROM base AS deps
+WORKDIR /backend
+
+# Backend dependencies
+COPY backend/package.json backend/bun.lock  ./
+RUN bun install --frozen-lockfile --production
+
+# ── Stage 2: build frontend ─────────────────────────────────────
+FROM base AS frontend-builder
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/bun.lock ./ 
+RUN bun install --frozen-lockfile
+COPY frontend/ ./
+RUN bun run build
+# Outputs to /build/public  (then copied to /app/public)
+
+# ── Stage 3: build runner image ────────────────────────────────────
+FROM base AS runner
+WORKDIR /app
+
+#get node_modules from deps stage
+COPY --from=deps /backend/node_modules ./node_modules
+
+# Pre-built frontend
+COPY --from=frontend-builder /build/public ../public
+
+# Backend source
+COPY backend/ ./
+
+EXPOSE 4242
+ENV NODE_ENV=production
+CMD ["bun", "run", "./server.js"]
